@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Mundo Centena! 🌟</title>
+    <!-- Cargando Tailwind CSS y librerías de iconos y fuentes amigables -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fffaf0;
+            background-image: radial-gradient(#fed7aa 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        h1, h2, h3, .kids-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 3s infinite ease-in-out;
+        }
+        @keyframes pulse-gentle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-pulse-gentle {
+            animation: pulse-gentle 2s infinite ease-in-out;
+        }
+        /* Estilos 3D para volteo de cartas en Memorama */
+        .card-flip {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .card-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden text-slate-800">
+
+    <!-- Canvas flotante para el confeti de celebración -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden"></canvas>
+
+    <header class="bg-gradient-to-r from-orange-400 via-rose-400 to-pink-500 p-4 shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <button onclick="goToMenu()" class="bg-white hover:bg-orange-50 text-rose-500 font-extrabold px-5 py-2.5 rounded-full shadow-md flex items-center gap-2 transform hover:scale-105 transition active:scale-95 text-lg border-2 border-rose-200">
+                <i class="fas fa-home"></i> Menú de Juegos
+            </button>
+            <div class="flex items-center gap-3 bg-white/95 px-5 py-2 rounded-full shadow-md border-2 border-amber-300">
+                <span class="text-3xl animate-bounce">⭐</span>
+                <span id="star-counter" class="text-2xl font-bold text-amber-500 kids-font">0</span>
+            </div>
+            <button onclick="toggleSound()" id="sound-btn" class="bg-white text-slate-700 p-3 rounded-full shadow-md flex items-center justify-center transform hover:scale-110 transition text-lg w-12 h-12 border-2 border-slate-200">
+                <i class="fas fa-volume-up"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl mx-auto w-full p-4 flex flex-col justify-center items-center">
+        
+        <section id="menu-screen" class="w-full py-6 flex flex-col items-center gap-8">
+            <div class="text-center">
+                <h1 class="text-5xl md:text-8xl text-rose-500 drop-shadow-[0_6px_0_rgba(244,63,94,0.3)] tracking-wide mb-2 animate-bounce-slow">
+                    ¡MUNDO CENTENA!
+                </h1>
+                <p class="text-xl md:text-2xl text-amber-600 font-bold bg-amber-100/80 px-6 py-2 rounded-full inline-block border-2 border-amber-200">
+                    ¡Aprende las centenas jugando y divirtiéndote! 🎒✨
+                </p>
+            </div>
+
+            <!-- Mascota Interactiva (Monstruito "Centenín") -->
+            <div class="relative w-44 h-44 flex justify-center items-center">
+                <div class="absolute inset-0 bg-pink-200 rounded-full animate-pulse-gentle opacity-60"></div>
+                <!-- Dibujo SVG de la mascota robot -->
+                <svg viewBox="0 0 100 100" class="w-36 h-36 relative z-10 drop-shadow-xl animate-bounce-slow">
+                    <rect x="20" y="25" width="60" height="50" rx="18" fill="#f43f5e" stroke="#be123c" stroke-width="3" />
+                    <!-- Ojos saltones -->
+                    <circle cx="38" cy="45" r="9" fill="white" />
+                    <circle cx="38" cy="45" r="4.5" fill="black" />
+                    <circle cx="62" cy="45" r="9" fill="white" />
+                    <circle cx="62" cy="45" r="4.5" fill="black" />
+                    <!-- Sonrisa feliz -->
+                    <path d="M 33 60 Q 50 74 67 60" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" />
+                    <!-- Sonrojo -->
+                    <circle cx="28" cy="56" r="4" fill="#fda4af" />
+                    <circle cx="72" cy="56" r="4" fill="#fda4af" />
+                    <!-- Antena comunicadora -->
+                    <line x1="50" y1="25" x2="50" y2="10" stroke="#be123c" stroke-width="5" />
+                    <circle cx="50" cy="8" r="8" fill="#facc15" class="animate-pulse" />
+                </svg>
+            </div>
+
+            <!-- Botonera de juegos gigantes -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl px-4 mt-2">
+                <!-- Tarjeta 1: Fábrica -->
+                <button onclick="startActivity('fabrica')" class="group bg-amber-400 hover:bg-amber-300 border-b-8 border-amber-600 active:border-b-2 active:translate-y-1.5 text-slate-800 p-6 rounded-[2.5rem] shadow-xl flex flex-col items-center gap-4 transition-all duration-150">
+                    <div class="bg-white p-4 rounded-2xl group-hover:rotate-6 transition-transform">
+                        <span class="text-5xl">🏭</span>
+                    </div>
+                    <span class="text-2xl font-bold kids-font">Fábrica de Números</span>
+                    <p class="text-sm font-semibold opacity-90">Construye números con bloques de colores</p>
+                </button>
+
+                <!-- Tarjeta 2: Tren de Preguntas -->
+                <button onclick="startActivity('quiz')" class="group bg-emerald-400 hover:bg-emerald-300 border-b-8 border-emerald-600 active:border-b-2 active:translate-y-1.5 text-white p-6 rounded-[2.5rem] shadow-xl flex flex-col items-center gap-4 transition-all duration-150">
+                    <div class="bg-white p-4 rounded-2xl group-hover:-rotate-6 transition-transform">
+                        <span class="text-5xl">🚂</span>
+                    </div>
+                    <span class="text-2xl font-bold kids-font">El Súper Quiz</span>
+                    <p class="text-sm font-semibold opacity-90">¡Ayuda a avanzar al tren de centenas!</p>
+                </button>
+
+                <!-- Tarjeta 3: Juego de Memoria Mejorado -->
+                <button onclick="startActivity('memorama')" class="group bg-pink-500 hover:bg-pink-400 border-b-8 border-pink-700 active:border-b-2 active:translate-y-1.5 text-white p-6 rounded-[2.5rem] shadow-xl flex flex-col items-center gap-4 transition-all duration-150">
+                    <div class="bg-white p-4 rounded-2xl group-hover:scale-110 transition-transform">
+                        <span class="text-5xl">🃏</span>
+                    </div>
+                    <span class="text-2xl font-bold kids-font">Mega Memorama</span>
+                    <p class="text-sm font-semibold opacity-90">¡Une números con su cantidad de centenas!</p>
+                </button>
+            </div>
+        </section>
+
+        <section id="fabrica-screen" class="w-full hidden flex flex-col gap-6">
+            <div class="text-center">
+                <h2 class="text-4xl text-amber-500 drop-shadow-sm kids-font">🏭 ¡La Fábrica de Centenas!</h2>
+                <p class="text-lg text-slate-600 font-bold">Añade o quita piezas para ver cómo se arma el número mágico.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-white p-6 rounded-[2.5rem] shadow-2xl border-4 border-amber-200">
+                <!-- Panel de Control Izquierdo -->
+                <div class="lg:col-span-5 flex flex-col gap-4 justify-center">
+                    
+                    <!-- Control Centenas -->
+                    <div class="bg-rose-50 p-4 rounded-2xl border-2 border-rose-100 flex flex-col gap-2">
+                        <span class="text-rose-600 font-extrabold text-lg flex items-center gap-2">🔴 CENTENAS (C)</span>
+                        <div class="flex items-center gap-3">
+                            <button onclick="changeValue('c', 1)" class="flex-grow bg-rose-500 hover:bg-rose-400 text-white font-extrabold p-3.5 rounded-xl shadow-md border-b-4 border-rose-700 active:translate-y-0.5 text-xl flex justify-between items-center">
+                                <span>Añadir Centena</span>
+                                <span class="bg-white text-rose-600 px-3 py-0.5 rounded-full text-sm font-black">+100</span>
+                            </button>
+                            <button onclick="changeValue('c', -1)" class="bg-rose-100 hover:bg-rose-200 text-rose-600 p-3.5 rounded-xl font-bold border-b-4 border-rose-300">➖</button>
+                        </div>
+                    </div>
+
+                    <!-- Control Decenas -->
+                    <div class="bg-emerald-50 p-4 rounded-2xl border-2 border-emerald-100 flex flex-col gap-2">
+                        <span class="text-emerald-600 font-extrabold text-lg flex items-center gap-2">🟢 DECENAS (D)</span>
+                        <div class="flex items-center gap-3">
+                            <button onclick="changeValue('d', 1)" class="flex-grow bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold p-3.5 rounded-xl shadow-md border-b-4 border-emerald-700 active:translate-y-0.5 text-xl flex justify-between items-center">
+                                <span>Añadir Decena</span>
+                                <span class="bg-white text-emerald-600 px-3 py-0.5 rounded-full text-sm font-black">+10</span>
+                            </button>
+                            <button onclick="changeValue('d', -1)" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-600 p-3.5 rounded-xl font-bold border-b-4 border-emerald-300">➖</button>
+                        </div>
+                    </div>
+
+                    <!-- Control Unidades -->
+                    <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-100 flex flex-col gap-2">
+                        <span class="text-sky-600 font-extrabold text-lg flex items-center gap-2">🔵 UNIDADES (U)</span>
+                        <div class="flex items-center gap-3">
+                            <button onclick="changeValue('u', 1)" class="flex-grow bg-sky-500 hover:bg-sky-400 text-white font-extrabold p-3.5 rounded-xl shadow-md border-b-4 border-sky-700 active:translate-y-0.5 text-xl flex justify-between items-center">
+                                <span>Añadir Unidad</span>
+                                <span class="bg-white text-sky-600 px-3 py-0.5 rounded-full text-sm font-black">+1</span>
+                            </button>
+                            <button onclick="changeValue('u', -1)" class="bg-sky-100 hover:bg-sky-200 text-sky-600 p-3.5 rounded-xl font-bold border-b-4 border-sky-300">➖</button>
+                        </div>
+                    </div>
+
+                    <!-- Botón de limpieza -->
+                    <button onclick="resetFabrica()" class="mt-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 rounded-2xl text-lg transition border-2 border-slate-200 shadow-sm">
+                        🧹 Vaciar la Fábrica
+                    </button>
+                </div>
+
+                <!-- Panel de Visualización Derecho -->
+                <div class="lg:col-span-7 flex flex-col gap-6 items-center justify-between">
+                    <!-- Tablero de Sumas Gigante -->
+                    <div class="flex flex-wrap gap-4 justify-center items-center bg-slate-50 p-5 rounded-3xl w-full border-4 border-dashed border-slate-200 shadow-inner">
+                        <div class="flex flex-col items-center">
+                            <span class="text-rose-500 font-black text-sm kids-font">CENTENA</span>
+                            <div class="bg-rose-500 text-white text-4xl font-extrabold w-16 h-20 rounded-2xl flex items-center justify-center shadow-md border-b-4 border-rose-700" id="display-c">0</div>
+                        </div>
+                        <span class="text-3xl text-slate-400 font-bold mt-4">+</span>
+                        <div class="flex flex-col items-center">
+                            <span class="text-emerald-500 font-black text-sm kids-font">DECENA</span>
+                            <div class="bg-emerald-500 text-white text-4xl font-extrabold w-16 h-20 rounded-2xl flex items-center justify-center shadow-md border-b-4 border-emerald-700" id="display-d">0</div>
+                        </div>
+                        <span class="text-3xl text-slate-400 font-bold mt-4">+</span>
+                        <div class="flex flex-col items-center">
+                            <span class="text-sky-500 font-black text-sm kids-font">UNIDAD</span>
+                            <div class="bg-sky-500 text-white text-4xl font-extrabold w-16 h-20 rounded-2xl flex items-center justify-center shadow-md border-b-4 border-sky-700" id="display-u">0</div>
+                        </div>
+                        <span class="text-3xl text-slate-400 font-bold mt-4">=</span>
+                        <div class="flex flex-col items-center bg-amber-100 px-6 py-3 rounded-2xl border-2 border-amber-300 shadow-sm">
+                            <span class="text-amber-700 font-black text-sm kids-font">TOTAL</span>
+                            <span class="text-5xl font-black text-amber-600 tracking-wider" id="display-total">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Representación Gráfica de los Bloques Base 10 -->
+                    <div class="w-full bg-orange-50/50 p-4 rounded-3xl border-2 border-orange-100 min-h-[240px] flex flex-wrap gap-5 items-end justify-center overflow-y-auto max-h-[320px]" id="blocks-container">
+                        <!-- Inyectado por JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="quiz-screen" class="w-full hidden flex flex-col gap-6 max-w-4xl">
+            <div class="text-center">
+                <h2 class="text-4xl text-emerald-500 drop-shadow-sm kids-font">🚂 ¡El Súper Quiz del Tren!</h2>
+                <p class="text-lg text-slate-600 font-bold">¡Ayuda a que el tren llegue a su destino respondiendo correctamente!</p>
+            </div>
+
+            <div class="bg-white p-6 md:p-8 rounded-[2.5rem] shadow-2xl border-4 border-emerald-200 flex flex-col gap-6 relative">
+                <!-- Barra de progreso lúdica -->
+                <div class="w-full bg-slate-100 rounded-full h-5 overflow-hidden flex p-1 border border-slate-200">
+                    <div id="quiz-progress-bar" class="bg-gradient-to-r from-emerald-400 to-emerald-600 h-full rounded-full transition-all duration-300" style="width: 20%"></div>
+                </div>
+
+                <!-- Pregunta del Quiz -->
+                <div class="text-center py-5 bg-emerald-50 rounded-3xl border-2 border-emerald-100 min-h-[160px] flex flex-col justify-center items-center px-4 shadow-inner">
+                    <p id="quiz-question-text" class="text-2xl md:text-3xl font-black text-slate-800 leading-snug mb-4">¿Pregunta?</p>
+                    <div id="quiz-visual-aid" class="flex flex-wrap gap-4 justify-center items-center w-full">
+                        <!-- Ayuda visual interactiva -->
+                    </div>
+                </div>
+
+                <!-- Opciones de respuesta gigantes -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="quiz-options-container">
+                    <!-- Botones generados por JS -->
+                </div>
+
+                <!-- Pantalla flotante de Feedback de Pregunta -->
+                <div id="quiz-feedback" class="hidden absolute inset-0 bg-white/95 rounded-[2.5rem] flex flex-col items-center justify-center gap-4 p-6 z-20 shadow-2xl">
+                    <span id="feedback-emoji" class="text-8xl animate-bounce">🎉</span>
+                    <h3 id="feedback-title" class="text-4xl font-extrabold kids-font text-emerald-500">¡Impresionante!</h3>
+                    <p id="feedback-desc" class="text-xl text-slate-600 text-center max-w-md font-bold">¡Tu respuesta es correcta!</p>
+                    <button id="feedback-next-btn" onclick="nextQuizQuestion()" class="bg-emerald-500 hover:bg-emerald-400 text-white font-black px-10 py-4 rounded-2xl text-2xl shadow-xl border-b-6 border-emerald-700 transform active:scale-95 transition-all">
+                        Siguiente Pregunta ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="memorama-screen" class="w-full hidden flex flex-col gap-6 max-w-4xl">
+            <div class="text-center">
+                <h2 class="text-4xl text-pink-500 drop-shadow-sm kids-font">🃏 Mega Memorama: ¡Une Parejas!</h2>
+                <p class="text-lg text-slate-600 font-bold">Empareja el número con su cantidad exacta de centenas (¡Mira bien los bloques rojos!).</p>
+            </div>
+
+            <!-- Tablero principal de 12 cartas gigantes -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 bg-pink-50 rounded-[2.5rem] border-4 border-pink-200 shadow-2xl" id="memory-board">
+                <!-- Cartas inyectadas por JS -->
+            </div>
+
+            <!-- Panel de Estado inferior -->
+            <div class="flex flex-wrap justify-between items-center gap-4 bg-white px-8 py-4 rounded-2xl shadow-md border-2 border-pink-100">
+                <span class="text-xl font-bold text-slate-600 flex items-center gap-2">
+                    <i class="fas fa-hand-pointer text-pink-500"></i> Intentos: 
+                    <span id="memory-attempts" class="text-2xl text-pink-500 font-extrabold kids-font">0</span>
+                </span>
+                <button onclick="resetMemoryGame()" class="bg-pink-500 hover:bg-pink-400 text-white font-extrabold px-6 py-2.5 rounded-xl transition shadow-lg border-b-4 border-pink-700 active:translate-y-0.5 active:border-b-0">
+                    🔄 Reiniciar Partida
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <div id="custom-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-[3rem] p-8 max-w-md w-full text-center flex flex-col items-center gap-5 border-[10px] border-amber-300 shadow-2xl transform transition-transform animate-pulse-gentle">
+            <span id="modal-emoji" class="text-8xl">🏆</span>
+            <h3 id="modal-title" class="text-4xl font-extrabold kids-font text-pink-500">¡Fantástico!</h3>
+            <p id="modal-desc" class="text-lg text-slate-600 font-bold leading-relaxed">Has completado la actividad perfectamente.</p>
+            <button onclick="closeModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-800 font-black px-8 py-3.5 rounded-2xl text-2xl shadow-lg border-b-6 border-amber-600 transform active:scale-95 transition-all w-full">
+                ¡Super Genial! 🌟
+            </button>
+        </div>
+    </div>
+
+    <!-- Pie de página suave -->
+    <footer class="bg-orange-100/50 py-3 text-center text-slate-500 border-t border-orange-100 text-xs font-semibold">
+        ¡Aprende las Centenas! 🔵🟢🔴 Creado con cariño para Segundo Grado de Primaria
+    </footer>
+
+    <script>
+        // Sistema de audio libre de archivos externos utilizando Web Audio API
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let soundEnabled = true;
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'success') {
+                    // Melodía corta ascendente
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+                    osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.08); // C#5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.16); // E5
+                    osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.24); // A5
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.5);
+                } else if (type === 'click') {
+                    // Sonido seco tipo burbuja
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.12);
+                } else if (type === 'error') {
+                    // Sonido cómico "globo desinflándose" descendente
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(261.63, audioCtx.currentTime); // C4
+                    osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === 'victory') {
+                    // Fanfarria victoriosa clásica
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, idx) => {
+                        const subOsc = audioCtx.createOscillator();
+                        const subGain = audioCtx.createGain();
+                        subOsc.connect(subGain);
+                        subGain.connect(audioCtx.destination);
+                        subOsc.type = 'sine';
+                        subOsc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.08);
+                        subGain.gain.setValueAtTime(0.06, audioCtx.currentTime + idx * 0.08);
+                        subGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.08 + 0.25);
+                        subOsc.start(audioCtx.currentTime + idx * 0.08);
+                        subOsc.stop(audioCtx.currentTime + idx * 0.08 + 0.3);
+                    });
+                }
+            } catch (err) {
+                console.log("Audiocontext bloqueado temporalmente por navegador.", err);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-btn');
+            if (soundEnabled) {
+                btn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                btn.className = "bg-white text-slate-700 p-3 rounded-full shadow-md flex items-center justify-center transform hover:scale-110 transition text-lg w-12 h-12 border-2 border-slate-200";
+            } else {
+                btn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                btn.className = "bg-rose-100 text-rose-500 p-3 rounded-full shadow-md flex items-center justify-center transform hover:scale-110 transition text-lg w-12 h-12 border-2 border-rose-200";
+            }
+        }
+
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiArray = [];
+        let confettiAnimationId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function throwConfetti() {
+            playSound('victory');
+            canvas.classList.remove('hidden');
+            confettiArray = [];
+            for (let i = 0; i < 110; i++) {
+                confettiArray.push({
+                    x: Math.random() * canvas.width,
+                    y: -30,
+                    size: Math.random() * 8 + 8,
+                    color: `hsl(${Math.random() * 360}, 95%, 60%)`,
+                    speedX: Math.random() * 7 - 3.5,
+                    speedY: Math.random() * 5 + 4,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 5 - 2.5
+                });
+            }
+            if (!confettiAnimationId) {
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let active = false;
+            confettiArray.forEach(p => {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                p.rotation += p.rotationSpeed;
+                if (p.y < canvas.height) active = true;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                ctx.restore();
+            });
+
+            if (active) {
+                confettiAnimationId = requestAnimationFrame(animateConfetti);
+            } else {
+                canvas.classList.add('hidden');
+                cancelAnimationFrame(confettiAnimationId);
+                confettiAnimationId = null;
+            }
+        }
+
+        // Sistema de Estado Global de la App
+        let stars = 0;
+        const appScreens = ['menu-screen', 'fabrica-screen', 'quiz-screen', 'memorama-screen'];
+
+        function showMessage(title, desc, emoji = '🏆') {
+            document.getElementById('modal-emoji').innerText = emoji;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = desc;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            playSound('click');
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function addStars(amount) {
+            stars += amount;
+            document.getElementById('star-counter').innerText = stars;
+            const starContainer = document.getElementById('star-counter').parentElement;
+            starContainer.classList.add('scale-125', 'bg-yellow-100');
+            setTimeout(() => {
+                starContainer.classList.remove('scale-125', 'bg-yellow-100');
+            }, 300);
+        }
+
+        function startActivity(activity) {
+            playSound('click');
+            appScreens.forEach(scr => {
+                document.getElementById(scr).classList.add('hidden');
+            });
+            document.getElementById(`${activity}-screen`).classList.remove('hidden');
+
+            if (activity === 'fabrica') {
+                resetFabrica();
+            } else if (activity === 'quiz') {
+                startQuiz();
+            } else if (activity === 'memorama') {
+                resetMemoryGame();
+            }
+        }
+
+        function goToMenu() {
+            playSound('click');
+            appScreens.forEach(scr => {
+                document.getElementById(scr).classList.add('hidden');
+            });
+            document.getElementById('menu-screen').classList.remove('hidden');
+        }
+
+        let currentFabrica = { c: 0, d: 0, u: 0 };
+
+        function changeValue(type, amount) {
+            playSound('click');
+            const candidate = currentFabrica[type] + amount;
+            if (candidate >= 0 && candidate <= 9) {
+                currentFabrica[type] = candidate;
+                updateFabricaUI();
+            }
+
+            // Celebración especial si forman 100 perfectos
+            if (currentFabrica.c === 1 && currentFabrica.d === 0 && currentFabrica.u === 0 && amount > 0 && type === 'c') {
+                throwConfetti();
+                showMessage("🌟 ¡NUEVA CENTENA! 🌟", "Has completado una placa entera de 100. ¡Equivale a 10 decenas o 100 unidades!", "🏭");
+                addStars(10);
+            }
+        }
+
+        function resetFabrica() {
+            currentFabrica = { c: 0, d: 0, u: 0 };
+            updateFabricaUI();
+        }
+
+        function updateFabricaUI() {
+            document.getElementById('display-c').innerText = currentFabrica.c;
+            document.getElementById('display-d').innerText = currentFabrica.d;
+            document.getElementById('display-u').innerText = currentFabrica.u;
+
+            const calculatedTotal = (currentFabrica.c * 100) + (currentFabrica.d * 10) + currentFabrica.u;
+            document.getElementById('display-total').innerText = calculatedTotal;
+
+            renderFabricaBlocks();
+        }
+
+        function renderFabricaBlocks() {
+            const container = document.getElementById('blocks-container');
+            container.innerHTML = '';
+
+            if (currentFabrica.c === 0 && currentFabrica.d === 0 && currentFabrica.u === 0) {
+                container.innerHTML = `<span class="text-slate-400 font-bold text-center self-center py-10 w-full text-lg">La fábrica está vacía. ¡Presiona los botones gigantes de arriba! 🏭</span>`;
+                return;
+            }
+
+            // 1. Dibujar Centenas (Placas rojas grandes de 100 unidades)
+            for (let i = 0; i < currentFabrica.c; i++) {
+                const cBlock = document.createElement('div');
+                cBlock.className = "flex flex-col items-center gap-1.5 p-2 bg-rose-50 rounded-xl border-2 border-rose-200 transform hover:scale-105 transition-all shadow-sm";
+                cBlock.innerHTML = `
+                    <div class="w-24 h-24 bg-rose-500 rounded border-2 border-rose-700 grid grid-cols-10 grid-rows-10 p-[1px] gap-[1px]">
+                        ${Array(100).fill(0).map(() => `<div class="bg-rose-400 border-[0.5px] border-rose-600 rounded-[1px]"></div>`).join('')}
+                    </div>
+                    <span class="text-[11px] font-black text-rose-600">100 (Centena)</span>
+                `;
+                container.appendChild(cBlock);
+            }
+
+            // 2. Dibujar Decenas (Barras verdes alargadas de 10 unidades)
+            for (let i = 0; i < currentFabrica.d; i++) {
+                const dBlock = document.createElement('div');
+                dBlock.className = "flex flex-col items-center gap-1.5 p-2 bg-emerald-50 rounded-xl border-2 border-emerald-200 transform hover:scale-105 transition-all shadow-sm";
+                dBlock.innerHTML = `
+                    <div class="w-7 h-24 bg-emerald-500 rounded border-2 border-emerald-700 grid grid-rows-10 p-[1px] gap-[1px]">
+                        ${Array(10).fill(0).map(() => `<div class="bg-emerald-400 border-[0.5px] border-emerald-600 rounded-[1px]"></div>`).join('')}
+                    </div>
+                    <span class="text-[11px] font-black text-emerald-600">10 (Decena)</span>
+                `;
+                container.appendChild(dBlock);
+            }
+
+            // 3. Dibujar Unidades (Cubos individuales azules de 1 unidad)
+            for (let i = 0; i < currentFabrica.u; i++) {
+                const uBlock = document.createElement('div');
+                uBlock.className = "flex flex-col items-center gap-1.5 p-2 bg-sky-50 rounded-xl border-2 border-sky-200 transform hover:scale-105 transition-all shadow-sm";
+                uBlock.innerHTML = `
+                    <div class="w-7 h-7 bg-sky-500 rounded border-2 border-sky-700"></div>
+                    <span class="text-[11px] font-black text-sky-600">1 (Unidad)</span>
+                `;
+                container.appendChild(uBlock);
+            }
+        }
+
+        const quizQuestions = [
+            {
+                type: 'visual',
+                question: "¿Qué número está representado por 4 Centenas, 1 Decena y 5 Unidades?",
+                c: 4, d: 1, u: 5,
+                options: [415, 145, 541],
+                answer: 415,
+                desc: "¡Eso es! 4 Centenas (400) + 1 Decena (10) + 5 Unidades (5) suman 415."
+            },
+            {
+                type: 'train',
+                question: "¡El tren necesita tu ayuda! ¿Qué número de vagón falta aquí?",
+                sequence: [300, 400, '?', 600],
+                options: [450, 500, 700],
+                answer: 500,
+                desc: "¡Fantástico! Las centenas perfectas suben de 100 en 100: 300, 400, 500, 600."
+            },
+            {
+                type: 'balloon',
+                question: "¿Cuál de estos números tiene un 7 en la posición de las CENTENAS?",
+                options: [174, 731, 287],
+                answer: 731,
+                desc: "¡Correcto! En el número 731, el 7 está al principio y vale 700."
+            },
+            {
+                type: 'visual',
+                question: "¿Qué número representa esta placa gigante de 100 y 8 cubitos sueltos?",
+                c: 1, d: 0, u: 8,
+                options: [180, 108, 801],
+                answer: 108,
+                desc: "¡Espectacular! Al no haber decenas intermedias, colocamos un cero: 108."
+            },
+            {
+                type: 'train',
+                question: "¡El tren va hacia atrás! ¿Qué vagón se encuentra antes del 600?",
+                sequence: ['?', 600, 700],
+                options: [500, 400, 590],
+                answer: 500,
+                desc: "¡Asombroso! Restándole una centena entera a 600 obtenemos 500."
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+
+        function startQuiz() {
+            currentQuestionIdx = 0;
+            loadQuizQuestion();
+        }
+
+        function loadQuizQuestion() {
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            const q = quizQuestions[currentQuestionIdx];
+
+            // Barra de progreso interactiva
+            const progress = ((currentQuestionIdx + 1) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
+
+            document.getElementById('quiz-question-text').innerText = q.question;
+
+            const visualAid = document.getElementById('quiz-visual-aid');
+            visualAid.innerHTML = '';
+
+            // Renderizado de ayudas visuales de acuerdo al tipo de pregunta
+            if (q.type === 'visual') {
+                if (q.c > 0) {
+                    const blockWrap = document.createElement('div');
+                    blockWrap.className = "flex gap-1.5 bg-rose-50 p-2 rounded-xl border border-rose-200 shadow-sm";
+                    for(let i=0; i < q.c; i++) {
+                        blockWrap.innerHTML += `<div class="w-8 h-8 bg-rose-500 rounded border border-rose-700 grid grid-cols-5 grid-rows-5 gap-[0.5px]">
+                            ${Array(25).fill(0).map(() => `<div class="bg-rose-400"></div>`).join('')}
+                        </div>`;
+                    }
+                    visualAid.appendChild(blockWrap);
+                }
+                if (q.d > 0) {
+                    const blockWrap = document.createElement('div');
+                    blockWrap.className = "flex gap-1.5 bg-emerald-50 p-2 rounded-xl border border-emerald-200 shadow-sm";
+                    for(let i=0; i < q.d; i++) {
+                        blockWrap.innerHTML += `<div class="w-3.5 h-8 bg-emerald-500 rounded border border-emerald-700 grid grid-rows-5 gap-[0.5px]">
+                            ${Array(5).fill(0).map(() => `<div class="bg-emerald-400"></div>`).join('')}
+                        </div>`;
+                    }
+                    visualAid.appendChild(blockWrap);
+                }
+                if (q.u > 0) {
+                    const blockWrap = document.createElement('div');
+                    blockWrap.className = "flex gap-1 bg-sky-50 p-2 rounded-xl border border-sky-200 shadow-sm";
+                    for(let i=0; i < q.u; i++) {
+                        blockWrap.innerHTML += `<div class="w-4 h-4 bg-sky-500 rounded border border-sky-700"></div>`;
+                    }
+                    visualAid.appendChild(blockWrap);
+                }
+            } else if (q.type === 'train') {
+                const trainElement = document.createElement('div');
+                trainElement.className = "flex items-center gap-2 overflow-x-auto py-2";
+                trainElement.innerHTML = `<div class="bg-rose-500 text-white px-4 py-2.5 rounded-xl font-extrabold text-lg shadow-md border-b-4 border-rose-700">🚂 CHU-CHU</div>`;
+
+                q.sequence.forEach(val => {
+                    if (val === '?') {
+                        trainElement.innerHTML += `<div class="bg-yellow-300 text-slate-800 px-5 py-2.5 rounded-xl font-black text-2xl border-4 border-dashed border-yellow-500 animate-pulse">?</div>`;
+                    } else {
+                        trainElement.innerHTML += `<div class="bg-emerald-400 text-white px-4 py-2.5 rounded-xl font-bold text-lg shadow-md border-b-4 border-emerald-600">${val}</div>`;
+                    }
+                });
+                visualAid.appendChild(trainElement);
+            } else if (q.type === 'balloon') {
+                visualAid.innerHTML = `
+                    <div class="flex gap-4 animate-bounce-slow text-5xl py-2">
+                        <span>🎈</span>
+                        <span>🎈</span>
+                        <span>🎈</span>
+                    </div>
+                `;
+            }
+
+            // Opciones de respuesta gigantes
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const optButton = document.createElement('button');
+                optButton.onclick = () => checkQuizAnswer(opt, optButton);
+                optButton.className = "bg-slate-50 hover:bg-slate-100 text-slate-800 border-b-8 border-slate-300 active:border-b-2 active:translate-y-1.5 font-black p-5 rounded-2xl text-3xl shadow-lg transition-all duration-150 transform hover:scale-102";
+                optButton.innerText = opt;
+                optionsContainer.appendChild(optButton);
+            });
+        }
+
+        function checkQuizAnswer(selected, button) {
+            const q = quizQuestions[currentQuestionIdx];
+            if (selected === q.answer) {
+                playSound('success');
+                button.className = "bg-emerald-500 text-white border-b-8 border-emerald-700 font-black p-5 rounded-2xl text-3xl shadow-xl transform scale-105 pointer-events-none";
+                addStars(15);
+                throwConfetti();
+
+                setTimeout(() => {
+                    const fb = document.getElementById('quiz-feedback');
+                    document.getElementById('feedback-emoji').innerText = "🎉";
+                    document.getElementById('feedback-title').innerText = "¡Súper Bien!";
+                    document.getElementById('feedback-title').className = "text-4xl font-extrabold kids-font text-emerald-500";
+                    document.getElementById('feedback-desc').innerText = q.desc;
+                    
+                    if (currentQuestionIdx === quizQuestions.length - 1) {
+                        document.getElementById('feedback-next-btn').innerText = "🥇 ¡Completar Súper Quiz!";
+                    } else {
+                        document.getElementById('feedback-next-btn').innerText = "Siguiente Pregunta ➡️";
+                    }
+                    fb.classList.remove('hidden');
+                }, 800);
+            } else {
+                playSound('error');
+                button.className = "bg-rose-100 text-rose-500 border-b-8 border-rose-200 font-black p-5 rounded-2xl text-3xl shadow-inner line-through transform rotate-2 scale-95 pointer-events-none";
+                
+                const originalText = button.innerText;
+                button.innerText = "🎈 ¡Pum!";
+                setTimeout(() => {
+                    button.innerText = originalText;
+                }, 1000);
+            }
+        }
+
+        function nextQuizQuestion() {
+            playSound('click');
+            if (currentQuestionIdx < quizQuestions.length - 1) {
+                currentQuestionIdx++;
+                loadQuizQuestion();
+            } else {
+                document.getElementById('quiz-feedback').classList.add('hidden');
+                throwConfetti();
+                showMessage("🚂 ¡Gran Conductor del Tren!", "Has completado correctamente todo el Súper Quiz de las Centenas. ¡Ganaste 50 estrellas!", "🏆");
+                addStars(50);
+                goToMenu();
+            }
+        }
+
+        // El juego asocia un número con su equivalente en texto descriptivo de centenas.
+        // Ej: '400' con '4 Centenas' (+ mini dibujo de 4 bloques rojos).
+        const memoryDatabase = [
+            { number: '100', text: '1 Centena', count: 1 },
+            { number: '200', text: '2 Centenas', count: 2 },
+            { number: '300', text: '3 Centenas', count: 3 },
+            { number: '400', text: '4 Centenas', count: 4 },
+            { number: '500', text: '5 Centenas', count: 5 },
+            { number: '600', text: '6 Centenas', count: 6 },
+            { number: '700', text: '7 Centenas', count: 7 },
+            { number: '800', text: '8 Centenas', count: 8 },
+            { number: '900', text: '9 Centenas', count: 9 }
+        ];
+
+        let activeMemoryCards = [];
+        let flippedMemoryCards = [];
+        let matchedMemoryPairs = 0;
+        let memoryAttempts = 0;
+
+        function resetMemoryGame() {
+            flippedMemoryCards = [];
+            matchedMemoryPairs = 0;
+            memoryAttempts = 0;
+            document.getElementById('memory-attempts').innerText = memoryAttempts;
+
+            // 1. Elegimos 6 parejas aleatorias del banco para armar las 12 cartas
+            const shuffledDb = [...memoryDatabase].sort(() => Math.random() - 0.5);
+            const selectedPairs = shuffledDb.slice(0, 6);
+
+            // 2. Duplicamos las cartas en formato compatible (Carta de número y Carta de cantidad)
+            const cardsList = [];
+            selectedPairs.forEach(pair => {
+                // Carta Tipo A: El Número gigante
+                cardsList.push({
+                    id: `${pair.number}_num`,
+                    matchId: `${pair.number}_text`,
+                    val: pair.number,
+                    type: 'number',
+                    count: pair.count
+                });
+                // Carta Tipo B: La Cantidad de Centenas
+                cardsList.push({
+                    id: `${pair.number}_text`,
+                    matchId: `${pair.number}_num`,
+                    val: pair.text,
+                    type: 'text',
+                    count: pair.count
+                });
+            });
+
+            // 3. Mezclamos las 12 cartas
+            const randomizedCards = cardsList.sort(() => Math.random() - 0.5);
+
+            // 4. Inyección en el Tablero HTML
+            const board = document.getElementById('memory-board');
+            board.innerHTML = '';
+
+            randomizedCards.forEach(c => {
+                const cardOuter = document.createElement('div');
+                cardOuter.className = "card-flip h-40 w-full cursor-pointer";
+                cardOuter.dataset.id = c.id;
+                cardOuter.dataset.matchId = c.matchId;
+
+                // Generamos un minidibujo de bloques rojos para que sea hiper-llamativo
+                let svgDraw = '';
+                if (c.type === 'text') {
+                    svgDraw = `<div class="flex flex-wrap gap-0.5 justify-center mt-1.5 max-w-[80px]">`;
+                    for (let b = 0; b < c.count; b++) {
+                        svgDraw += `<div class="w-3 h-3 bg-rose-500 border border-rose-700 rounded-sm"></div>`;
+                    }
+                    svgDraw += `</div>`;
+                }
+
+                cardOuter.innerHTML = `
+                    <div class="card-inner w-full h-full relative rounded-2xl shadow-xl border-4 border-white">
+                        <!-- Cara Frontal (Oculta la carta) -->
+                        <div class="card-front bg-gradient-to-br from-pink-400 to-rose-500 rounded-xl flex flex-col items-center justify-center text-white text-5xl font-extrabold kids-font shadow-md">
+                            <span class="drop-shadow-md">❓</span>
+                        </div>
+                        <!-- Cara Trasera (Revelada) -->
+                        <div class="card-back bg-white rounded-xl flex flex-col items-center justify-center p-2 text-center border-4 border-rose-300 shadow-inner">
+                            <span class="${c.type === 'number' ? 'text-4xl text-rose-500 font-black kids-font' : 'text-xl text-slate-700 font-black'}">
+                                ${c.val}
+                            </span>
+                            ${svgDraw}
+                            <span class="text-[10px] text-slate-400 font-extrabold uppercase mt-1 tracking-wider">
+                                ${c.type === 'number' ? 'Número' : 'Centenas'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+
+                cardOuter.addEventListener('click', () => flipMemoryCard(cardOuter));
+                board.appendChild(cardOuter);
+            });
+        }
+
+        function flipMemoryCard(card) {
+            const inner = card.querySelector('.card-inner');
+
+            // Ignorar clics si ya se volteó, se emparejó, o hay 2 cartas volteadas activamente
+            if (inner.classList.contains('card-flipped') || flippedMemoryCards.length >= 2 || card.classList.contains('matched-card')) {
+                return;
+            }
+
+            playSound('click');
+            inner.classList.add('card-flipped');
+            flippedMemoryCards.push(card);
+
+            if (flippedMemoryCards.length === 2) {
+                memoryAttempts++;
+                document.getElementById('memory-attempts').innerText = memoryAttempts;
+                checkMemoryMatch();
+            }
+        }
+
+        function checkMemoryMatch() {
+            const [c1, c2] = flippedMemoryCards;
+            const id1 = c1.dataset.id;
+            const matchId1 = c1.dataset.matchId;
+            const id2 = c2.dataset.id;
+
+            if (matchId1 === id2) {
+                // ¡Pareja correcta encontrada!
+                playSound('success');
+                c1.classList.add('matched-card');
+                c2.classList.add('matched-card');
+
+                // Colorear las cartas exitosas con un borde verde amigable
+                c1.querySelector('.card-back').className = "card-back bg-emerald-50 rounded-xl flex flex-col items-center justify-center p-2 text-center border-4 border-emerald-400 animate-pulse-gentle shadow-inner";
+                c2.querySelector('.card-back').className = "card-back bg-emerald-50 rounded-xl flex flex-col items-center justify-center p-2 text-center border-4 border-emerald-400 animate-pulse-gentle shadow-inner";
+
+                flippedMemoryCards = [];
+                matchedMemoryPairs++;
+                addStars(20);
+
+                // Victoria del Memorama
+                if (matchedMemoryPairs === 6) {
+                    setTimeout(() => {
+                        throwConfetti();
+                        showMessage("🧠 ¡Supermente Centena!", `¡Lo lograste! Encontraste las 6 parejas de centenas en ${memoryAttempts} intentos. ¡Ganaste 40 estrellas adicionales!`, "🏆");
+                        addStars(40);
+                    }, 800);
+                }
+            } else {
+                // No coinciden. Regresar a la normalidad
+                setTimeout(() => {
+                    playSound('error');
+                    c1.querySelector('.card-inner').classList.remove('card-flipped');
+                    c2.querySelector('.card-inner').classList.remove('card-flipped');
+                    flippedMemoryCards = [];
+                }, 1300);
+            }
+        }
+
+        // Ejecución inicial en la carga de la página
+        window.onload = function() {
+            goToMenu();
+        };
+    </script>
+</body>
+</html>
